@@ -27,10 +27,11 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/productos", "/productos/**", "/categorias", "/categorias/**").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/categorias", "/categorias/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.PUT, "/categorias", "/categorias/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/categorias", "/categorias/**").hasRole("ADMIN")
-                        .anyRequest().hasAnyRole("ADMIN", "VENDEDOR"))
+                        // Dashboard y reportes solo para ADMIN.
+                        .requestMatchers("/dashboard", "/dashboard/**", "/reportes", "/reportes/**").hasRole("ADMIN")
+                        // VENDEDOR solo puede leer (productos, inventario, movimientos, reposiciones).
+                        .requestMatchers(HttpMethod.GET, "/**").hasAnyRole("ADMIN", "VENDEDOR")
+                        .anyRequest().hasRole("ADMIN"))
                 .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())));
         return http.build();
     }

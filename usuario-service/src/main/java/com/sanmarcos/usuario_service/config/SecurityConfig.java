@@ -47,8 +47,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/usuario/auth/register", "/usuario/auth/login", "/error",
                                 "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/usuario/usuarios", "/usuario/usuarios/**")
-                                .hasAnyRole("ADMIN", "VENDEDOR")
+                        // Gestión de usuarios (lectura incluida) solo para ADMIN.
                         .requestMatchers("/usuario/usuarios", "/usuario/usuarios/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt.jwtAuthenticationConverter(converter)))
