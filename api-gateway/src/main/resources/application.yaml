@@ -23,18 +23,19 @@ spring:
                   - Accept
                 maxAge: 3600
           routes:
+            # Rutas públicas versionadas: /api/v1/** -> /** en cada servicio.
             - id: usuario-service
               uri: lb://USUARIO-SERVICE
               predicates:
-                - Path=/api/usuario/**
+                - Path=/api/v1/usuario/**
               filters:
-                - StripPrefix=1
+                - RewritePath=/api/v1/(?<seg>.*), /$\{seg}
             - id: inventario-service
               uri: lb://INVENTARIO-SERVICE
               predicates:
-                - Path=/api/inventario,/api/inventario/**,/api/productos,/api/productos/**,/api/categorias,/api/categorias/**,/api/reposiciones,/api/reposiciones/**,/api/dashboard,/api/dashboard/**,/api/reportes,/api/reportes/**
+                - Path=/api/v1/inventario,/api/v1/inventario/**,/api/v1/productos,/api/v1/productos/**,/api/v1/categorias,/api/v1/categorias/**,/api/v1/reposiciones,/api/v1/reposiciones/**,/api/v1/dashboard,/api/v1/dashboard/**,/api/v1/reportes,/api/v1/reportes/**
               filters:
-                - StripPrefix=1
+                - RewritePath=/api/v1/(?<seg>.*), /$\{seg}
 
 server:
   port: ${SERVER_PORT:8080}
