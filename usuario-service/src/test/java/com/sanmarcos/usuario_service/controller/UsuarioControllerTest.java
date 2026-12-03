@@ -1,4 +1,4 @@
-package com.nativa.usuario_service.controller;
+package com.sanmarcos.usuario_service.controller;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

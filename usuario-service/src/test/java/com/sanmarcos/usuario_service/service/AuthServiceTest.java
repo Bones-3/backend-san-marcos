@@ -1,4 +1,4 @@
-package com.nativa.usuario_service.service;
+package com.sanmarcos.usuario_service.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;

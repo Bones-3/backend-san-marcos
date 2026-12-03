@@ -1,4 +1,4 @@
-package com.nativa.usuario_service;
+package com.sanmarcos.usuario_service;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -36,6 +36,18 @@ class SecurityIntegrationTest {
         mvc.perform(get("/usuario/usuarios/all")
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokens.crearToken(admin)))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    void vendedorNoPuedeConsultarUsuarios() throws Exception {
+        String token = "Bearer " + tokens.crearToken(usuario(TipoUsuario.VENDEDOR));
+
+        mvc.perform(get("/usuario/usuarios").header(HttpHeaders.AUTHORIZATION, token))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/usuario/usuarios/all").header(HttpHeaders.AUTHORIZATION, token))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/usuario/usuarios/count").header(HttpHeaders.AUTHORIZATION, token))
+                .andExpect(status().isForbidden());
     }
 
     @Test

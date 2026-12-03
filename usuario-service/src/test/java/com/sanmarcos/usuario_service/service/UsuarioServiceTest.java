@@ -1,4 +1,4 @@
-package com.nativa.usuario_service.service;
+package com.sanmarcos.usuario_service.service;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
