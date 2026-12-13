@@ -10,6 +10,9 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
+import org.springframework.security.oauth2.core.OAuth2Error;
+import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
@@ -27,6 +30,11 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/productos", "/productos/**", "/categorias", "/categorias/**").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
+                        // Órdenes de venta: las reglas específicas van antes que el GET /** general.
+                        .requestMatchers(HttpMethod.POST, "/ordenes-venta").hasAnyRole("CLIENTE", "ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/ordenes-venta/mias").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/ordenes-venta/usuario/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/ordenes-venta", "/ordenes-venta/**").hasAnyRole("ADMIN", "VENDEDOR")
                         // Dashboard y reportes solo para ADMIN.
                         .requestMatchers("/dashboard", "/dashboard/**", "/reportes", "/reportes/**").hasRole("ADMIN")
                         // VENDEDOR solo puede leer (productos, inventario, movimientos, reposiciones).
@@ -54,7 +62,13 @@ public class SecurityConfig {
         }
         NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(new SecretKeySpec(bytes, "HmacSHA256"))
                 .macAlgorithm(MacAlgorithm.HS256).build();
-        decoder.setJwtValidator(JwtValidators.createDefaultWithIssuer("san-marcos"));
+        // Un refresh token de usuario-service (type = "refresh") no sirve como token de acceso.
+        decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
+                JwtValidators.createDefaultWithIssuer("san-marcos"),
+                jwt -> "refresh".equals(jwt.getClaimAsString("type"))
+                        ? OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token",
+                                "Un refresh token no sirve como token de acceso", null))
+                        : OAuth2TokenValidatorResult.success()));
         return decoder;
     }
 

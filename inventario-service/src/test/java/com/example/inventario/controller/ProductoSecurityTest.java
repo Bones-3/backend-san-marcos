@@ -74,7 +74,7 @@ class ProductoSecurityTest {
     @Test
     void adminSiPuedeCrearProductos() throws Exception {
         when(productoService.crear(any(ProductoRequest.class))).thenReturn(new ProductoResponse(
-                1L, "TST-001", "Producto test", "Salud", BigDecimal.valueOf(1000), 5, 1, null, null));
+                1L, "TST-001", "Producto test", "Salud", BigDecimal.valueOf(1000), 5, 1, null, null, null));
 
         mockMvc.perform(post("/productos")
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + token("ADMIN"))

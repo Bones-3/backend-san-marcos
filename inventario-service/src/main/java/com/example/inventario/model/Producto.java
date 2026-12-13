@@ -27,6 +27,14 @@ public class Producto {
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal precio;
 
+    @Column(name = "precio_oferta", precision = 12, scale = 2)
+    private BigDecimal precioOferta;
+
+    /** Precio con el que se vende: la oferta si existe, si no el precio normal. */
+    public BigDecimal precioVenta() {
+        return precioOferta != null ? precioOferta : precio;
+    }
+
     @Column(columnDefinition = "TEXT")
     private String descripcion;
 

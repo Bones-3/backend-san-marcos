@@ -1,5 +1,6 @@
 package com.example.inventario.service;
 
+import java.math.BigDecimal;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -88,6 +89,12 @@ public class ProductoService {
         producto.setNombre(request.nombre());
         producto.setCategoria(categoria);
         producto.setPrecio(request.precio());
+        BigDecimal oferta = request.precioOferta();
+        if (oferta != null && (oferta.signum() <= 0
+                || (request.precio() != null && oferta.compareTo(request.precio()) >= 0))) {
+            throw new BadRequestException("El precio de oferta debe ser mayor a cero y menor al precio normal");
+        }
+        producto.setPrecioOferta(oferta);
         if (request.descripcion() != null) producto.setDescripcion(request.descripcion());
         if (request.imagen() != null) producto.setImagen(request.imagen());
     }
@@ -97,6 +104,7 @@ public class ProductoService {
                 .orElseThrow(() -> new NotFoundException("Inventario no encontrado para producto: " + producto.getId()));
         return new ProductoResponse(producto.getId(), producto.getCodigo(), producto.getNombre(),
                 producto.getCategoria().getNombre(), producto.getPrecio(), inventario.getStockActual(),
-                inventario.getStockMinimo(), producto.getDescripcion(), producto.getImagen());
+                inventario.getStockMinimo(), producto.getDescripcion(), producto.getImagen(),
+                producto.getPrecioOferta());
     }
 }

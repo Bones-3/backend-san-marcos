@@ -33,7 +33,7 @@ spring:
             - id: inventario-service
               uri: lb://INVENTARIO-SERVICE
               predicates:
-                - Path=/api/v1/inventario,/api/v1/inventario/**,/api/v1/productos,/api/v1/productos/**,/api/v1/categorias,/api/v1/categorias/**,/api/v1/reposiciones,/api/v1/reposiciones/**,/api/v1/dashboard,/api/v1/dashboard/**,/api/v1/reportes,/api/v1/reportes/**
+                - Path=/api/v1/inventario,/api/v1/inventario/**,/api/v1/productos,/api/v1/productos/**,/api/v1/categorias,/api/v1/categorias/**,/api/v1/reposiciones,/api/v1/reposiciones/**,/api/v1/dashboard,/api/v1/dashboard/**,/api/v1/reportes,/api/v1/reportes/**,/api/v1/ordenes-venta,/api/v1/ordenes-venta/**
               filters:
                 - RewritePath=/api/v1/(?<seg>.*), /$\{seg}
 

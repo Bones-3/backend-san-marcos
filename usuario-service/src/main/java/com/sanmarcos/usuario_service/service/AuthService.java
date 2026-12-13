@@ -3,11 +3,13 @@ package com.sanmarcos.usuario_service.service;
 import java.util.Locale;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.sanmarcos.usuario_service.dto.AuthResponse;
 import com.sanmarcos.usuario_service.dto.LoginRequest;
+import com.sanmarcos.usuario_service.dto.RefreshRequest;
 import com.sanmarcos.usuario_service.dto.RegistroRequest;
 import com.sanmarcos.usuario_service.dto.UsuarioResponse;
 import com.sanmarcos.usuario_service.exception.BadRequestException;
@@ -69,8 +71,31 @@ public class AuthService {
                 || !passwordEncoder.matches(request.clave(), usuario.getClaveHash())) {
             throw new UnauthorizedException("Credenciales incorrectas");
         }
-        return new AuthResponse(tokenService.crearToken(usuario), "Bearer", tokenService.getTokenSeconds(),
-                usuarioMapper.toResponse(usuario));
+        return respuestaConTokens(usuario);
+    }
+
+    /**
+     * Entrega un token de acceso nuevo (y un refresh token nuevo) a partir de un refresh token
+     * válido, siempre que el usuario siga existiendo y activo.
+     */
+    @Transactional(readOnly = true)
+    public AuthResponse refrescar(RefreshRequest request) {
+        Jwt refresh = tokenService.validarRefreshToken(request == null ? null : request.refreshToken());
+        Usuario usuario = usuarioRepository.findByCorreoUsuarioIgnoreCase(refresh.getSubject())
+                .orElseThrow(() -> new UnauthorizedException("Refresh token inválido o vencido"));
+        Object userId = refresh.getClaim("userId");
+        if (userId instanceof Number id && usuario.getId() != null && id.longValue() != usuario.getId()) {
+            throw new UnauthorizedException("Refresh token inválido o vencido");
+        }
+        if (!Boolean.TRUE.equals(usuario.getEstadoUsuario())) {
+            throw new UnauthorizedException("Cuenta inactiva");
+        }
+        return respuestaConTokens(usuario);
+    }
+
+    private AuthResponse respuestaConTokens(Usuario usuario) {
+        return new AuthResponse(tokenService.crearToken(usuario), tokenService.crearRefreshToken(usuario), "Bearer",
+                tokenService.getTokenSeconds(), tokenService.getRefreshTokenSeconds(), usuarioMapper.toResponse(usuario));
     }
 
     @Transactional(readOnly = true)

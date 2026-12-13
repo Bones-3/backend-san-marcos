@@ -21,6 +21,7 @@ app:
   auth:
     jwt-secret: ${AUTH_JWT_SECRET:}
     token-seconds: 3600
+    refresh-token-seconds: 604800 # 7 días
     admin-email: ${ADMIN_EMAIL:}
     admin-password: ${ADMIN_PASSWORD:}
 

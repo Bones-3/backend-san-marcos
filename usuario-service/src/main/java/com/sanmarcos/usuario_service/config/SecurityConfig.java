@@ -19,6 +19,9 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
+import org.springframework.security.oauth2.core.OAuth2Error;
+import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtValidators;
@@ -45,7 +48,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers("/usuario/auth/register", "/usuario/auth/login", "/error",
+                        .requestMatchers("/usuario/auth/register", "/usuario/auth/login", "/usuario/auth/refresh", "/error",
                                 "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         // Gestión de usuarios (lectura incluida) solo para ADMIN.
                         .requestMatchers("/usuario/usuarios", "/usuario/usuarios/**").hasRole("ADMIN")
@@ -89,7 +92,13 @@ public class SecurityConfig {
         NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(jwtSecretKey)
                 .macAlgorithm(MacAlgorithm.HS256)
                 .build();
-        decoder.setJwtValidator(JwtValidators.createDefaultWithIssuer("san-marcos"));
+        // Un refresh token (type = "refresh") no sirve como token de acceso.
+        decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
+                JwtValidators.createDefaultWithIssuer("san-marcos"),
+                jwt -> "refresh".equals(jwt.getClaimAsString("type"))
+                        ? OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token",
+                                "Un refresh token no sirve como token de acceso", null))
+                        : OAuth2TokenValidatorResult.success()));
         return decoder;
     }
 }

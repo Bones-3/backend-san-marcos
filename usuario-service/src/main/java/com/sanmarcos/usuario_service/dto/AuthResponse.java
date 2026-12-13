@@ -1,4 +1,6 @@
 package com.sanmarcos.usuario_service.dto;
 
-public record AuthResponse(String token, String tokenType, long expiresIn, UsuarioResponse usuario) {
+/** token: acceso (expiresIn segundos). refreshToken: sirve solo para POST /usuario/auth/refresh. */
+public record AuthResponse(String token, String refreshToken, String tokenType, long expiresIn,
+        long refreshExpiresIn, UsuarioResponse usuario) {
 }
