@@ -1,6 +1,7 @@
 package com.sanmarcos.usuario_service.service;
 
 import java.time.Instant;
+import java.util.UUID;
 
 import javax.crypto.SecretKey;
 
@@ -50,6 +51,7 @@ public class TokenService {
     public String crearToken(Usuario usuario) {
         Instant now = Instant.now();
         JwtClaimsSet claims = JwtClaimsSet.builder()
+                .id(UUID.randomUUID().toString()) // jti: cada token es único aunque se emita en el mismo segundo
                 .issuer(ISSUER)
                 .issuedAt(now)
                 .expiresAt(now.plusSeconds(tokenSeconds))
@@ -67,6 +69,7 @@ public class TokenService {
     public String crearRefreshToken(Usuario usuario) {
         Instant now = Instant.now();
         JwtClaimsSet claims = JwtClaimsSet.builder()
+                .id(UUID.randomUUID().toString())
                 .issuer(ISSUER)
                 .issuedAt(now)
                 .expiresAt(now.plusSeconds(refreshTokenSeconds))

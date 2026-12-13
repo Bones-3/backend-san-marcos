@@ -48,8 +48,10 @@ class RefreshTokenIntegrationTest {
                 .andExpect(jsonPath("$.usuario.correo").value("refresh-ok@example.com"))
                 .andReturn().getResponse().getContentAsString();
 
-        // El token nuevo sirve como token de acceso.
+        // El token nuevo sirve como token de acceso y es distinto aunque se emita en el mismo segundo (jti).
         String nuevoToken = JsonPath.read(respuesta, "$.token");
+        assertThat(nuevoToken).isNotEqualTo(JsonPath.read(login, "$.token"));
+        assertThat((String) JsonPath.read(respuesta, "$.refreshToken")).isNotEqualTo(refreshToken);
         mvc.perform(get("/usuario/auth/me").header(HttpHeaders.AUTHORIZATION, "Bearer " + nuevoToken))
                 .andExpect(status().isOk());
     }
